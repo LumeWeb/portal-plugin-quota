@@ -86,6 +86,10 @@ type EffectiveLimits struct {
 	DownloadThreshold  *uint64 `json:"download_threshold,omitempty"`
 	
 	QuotaPlanID *uint64 `json:"quota_plan_id,omitempty"`
+	// BandwidthBytesPerSec is the plan's sustained bandwidth ceiling. Zero
+	// means the plan has no bandwidth configured and consumers must fail
+	// closed rather than fall back to a global rate.
+	BandwidthBytesPerSec uint64 `json:"bandwidth_bytes_per_sec"`
 
 	// Track whether limits were explicitly configured
 	HasStorageLimitConfig   bool `json:"has_storage_limit_config"`

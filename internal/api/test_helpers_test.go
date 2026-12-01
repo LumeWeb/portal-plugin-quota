@@ -108,6 +108,7 @@ func createMockQuotaPlan(id uint) *quotaModels.QuotaPlan {
 	timezone := "UTC"
 	
 	return &quotaModels.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Name:              "Test Basic Plan",
 		Description:       "Basic quota plan for testing",
 		WindowType:        windowType,

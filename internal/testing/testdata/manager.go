@@ -168,6 +168,7 @@ func (tdm *TestDataManager) CreateQuotaPlan(name string, storageLimit, uploadLim
 		StorageLimitBytes:  uint64(storageLimit),
 		UploadLimitBytes:   uint64(uploadLimit),
 		DownloadLimitBytes: uint64(downloadLimit),
+		BandwidthBytesPerSec: 125_000_000,
 		WindowType:         pluginModels.WindowTypeRolling,
 		WindowDuration:     &duration,
 		WindowStartHour:    &startHour,

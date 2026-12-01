@@ -750,14 +750,15 @@ func TestGetCIDPinHealth_ExcludedUserSkipped(t *testing.T) {
 
 		// Create a plan with ExcludedFromHealthReports=true
 		excludedPlan := &pluginModels.QuotaPlan{
-			Name:                     "admin-plan",
-			Description:              "Plan for admin/system accounts",
-			StorageLimitBytes:        uint64(100 * units.GB),
-			UploadLimitBytes:         uint64(100 * units.GB),
-			DownloadLimitBytes:       uint64(100 * units.GB),
-			WindowType:               pluginModels.WindowTypeLifetime,
+			BandwidthBytesPerSec:      125_000_000,
+			Name:                      "admin-plan",
+			Description:               "Plan for admin/system accounts",
+			StorageLimitBytes:         uint64(100 * units.GB),
+			UploadLimitBytes:          uint64(100 * units.GB),
+			DownloadLimitBytes:        uint64(100 * units.GB),
+			WindowType:                pluginModels.WindowTypeLifetime,
 			IsDefault:                 false,
-			IsActive:                 ptrBool(true),
+			IsActive:                  ptrBool(true),
 			ExcludedFromHealthReports: true,
 		}
 		require.NoError(t, ctx.DB().Create(excludedPlan).Error)
@@ -799,14 +800,15 @@ func TestGetCIDPinHealth_AllUsersExcludedReturnsEmpty(t *testing.T) {
 
 		// Create a plan with ExcludedFromHealthReports=true
 		excludedPlan := &pluginModels.QuotaPlan{
-			Name:                     "all-admin-plan",
-			Description:              "Plan for system accounts",
-			StorageLimitBytes:        uint64(100 * units.GB),
-			UploadLimitBytes:         uint64(100 * units.GB),
-			DownloadLimitBytes:       uint64(100 * units.GB),
-			WindowType:               pluginModels.WindowTypeLifetime,
+			BandwidthBytesPerSec:      125_000_000,
+			Name:                      "all-admin-plan",
+			Description:               "Plan for system accounts",
+			StorageLimitBytes:         uint64(100 * units.GB),
+			UploadLimitBytes:          uint64(100 * units.GB),
+			DownloadLimitBytes:        uint64(100 * units.GB),
+			WindowType:                pluginModels.WindowTypeLifetime,
 			IsDefault:                 false,
-			IsActive:                 ptrBool(true),
+			IsActive:                  ptrBool(true),
 			ExcludedFromHealthReports: true,
 		}
 		require.NoError(t, ctx.DB().Create(excludedPlan).Error)

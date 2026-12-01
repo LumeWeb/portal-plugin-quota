@@ -24,6 +24,11 @@ type QuotaPlan struct {
 	UploadLimitBytes    uint64
 	DownloadLimitBytes  uint64
 
+	// BandwidthBytesPerSec is the sustained bandwidth ceiling for this plan.
+	// It is required so consumers such as the Sia funding target can derive a
+	// per-plan budget instead of relying on a global rate.
+	BandwidthBytesPerSec uint64
+
 	// Thresholds (for THRESHOLD policy)
 	StorageThreshold  *int64
 	UploadThreshold   *int64
@@ -102,6 +107,10 @@ func (q *QuotaPlan) BeforeSave(tx *gorm.DB) error {
 
 	if q.Name == "" {
 		return ErrInvalidPlanName
+	}
+
+	if q.BandwidthBytesPerSec == 0 {
+		return ErrInvalidPlanBandwidth
 	}
 
 	if err := q.validateWindow(); err != nil {

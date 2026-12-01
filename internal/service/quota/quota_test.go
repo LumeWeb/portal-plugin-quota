@@ -82,14 +82,15 @@ func TestQuotaServiceDefault_UpdateQuotaPlan_NameChanged_Validation(t *testing.T
 
 		// Arrange - Create a quota plan first
 		createPlan := &pluginModels.QuotaPlan{
-			Name:               "Original Plan Name",
-			Description:        "Original description",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Original Plan Name",
+			Description:          "Original description",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 
 		err := quotaService.CreateQuotaPlan(ctx, createPlan)
@@ -121,14 +122,15 @@ func TestQuotaServiceDefault_UpdateQuotaPlan_PartialUpdate(t *testing.T) {
 
 		// Arrange - Create a quota plan first
 		createPlan := &pluginModels.QuotaPlan{
-			Name:               "Original Plan Name",
-			Description:        "Original description",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Original Plan Name",
+			Description:          "Original description",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 
 		err := quotaService.CreateQuotaPlan(ctx, createPlan)
@@ -187,14 +189,15 @@ func TestQuotaServiceDefault_UpdateQuotaPlan_PartialUpdate_InvalidLimits(t *test
 
 		// Arrange - Create a quota plan first
 		createPlan := &pluginModels.QuotaPlan{
-			Name:               "Original Plan Name",
-			Description:        "Original description",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Original Plan Name",
+			Description:          "Original description",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 
 		err := quotaService.CreateQuotaPlan(ctx, createPlan)
@@ -252,8 +255,9 @@ func TestQuotaServiceDefault_CreateQuotaPlan_WithNonExistentName(t *testing.T) {
 
 		// Act: Create the plan
 		plan := &pluginModels.QuotaPlan{
-			Name:        "Enterprise Plan",
-			Description: "Enterprise tier quota plan",
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Enterprise Plan",
+			Description:          "Enterprise tier quota plan",
 		}
 
 		err := quotaService.CreateQuotaPlan(ctx, plan)
@@ -290,8 +294,9 @@ func TestQuotaServiceDefault_CreateQuotaPlan_WithExistingName(t *testing.T) {
 
 		// Setup: GetQuotaPlanByName returns an existing plan (name is taken)
 		existingPlan := &pluginModels.QuotaPlan{
-			Model: gorm.Model{ID: 1},
-			Name:  "Enterprise Plan",
+			BandwidthBytesPerSec: 125_000_000,
+			Model:                gorm.Model{ID: 1},
+			Name:                 "Enterprise Plan",
 		}
 		mockPlanManager.EXPECT().
 			GetQuotaPlanByName(mock.Anything, "Enterprise Plan").
@@ -299,8 +304,9 @@ func TestQuotaServiceDefault_CreateQuotaPlan_WithExistingName(t *testing.T) {
 
 		// Act: Try to create a plan with the same name
 		plan := &pluginModels.QuotaPlan{
-			Name:        "Enterprise Plan",
-			Description: "Another Enterprise tier quota plan",
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Enterprise Plan",
+			Description:          "Another Enterprise tier quota plan",
 		}
 
 		err := quotaService.CreateQuotaPlan(ctx, plan)
@@ -329,8 +335,9 @@ func TestQuotaServiceDefault_CreateQuotaPlan_WithDatabaseError(t *testing.T) {
 
 		// Act: Try to create a plan
 		plan := &pluginModels.QuotaPlan{
-			Name:        "Enterprise Plan",
-			Description: "Enterprise tier quota plan",
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Enterprise Plan",
+			Description:          "Enterprise tier quota plan",
 		}
 
 		err := quotaService.CreateQuotaPlan(ctx, plan)
@@ -568,8 +575,9 @@ func TestQuotaServiceDefault_CreateQuotaPlan_Success(t *testing.T) {
 		quotaService := core.GetService[pluginCore.QuotaService](ctx, pluginCore.QUOTA_SERVICE)
 
 		plan := &pluginModels.QuotaPlan{
-			Name:        "test_plan",
-			Description: "Test quota plan",
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "test_plan",
+			Description:          "Test quota plan",
 		}
 
 		err := quotaService.CreateQuotaPlan(ctx, plan)
@@ -584,6 +592,40 @@ func TestQuotaServiceDefault_CreateQuotaPlan_Success(t *testing.T) {
 	}, testOptions())
 }
 
+// TestQuotaServiceDefault_CreateQuotaPlan_RequiresBandwidth tests that a plan
+// without a bandwidth rate is rejected.
+func TestQuotaServiceDefault_CreateQuotaPlan_RequiresBandwidth(t *testing.T) {
+	coreTesting.RunTestCaseWithDB(t, func(tb coreTesting.TB, ctx coreTesting.TestContext) {
+		quotaService := core.GetService[pluginCore.QuotaService](ctx, pluginCore.QUOTA_SERVICE)
+
+		plan := &pluginModels.QuotaPlan{
+			Name:        "no_bandwidth",
+			Description: "Missing bandwidth",
+		}
+
+		err := quotaService.CreateQuotaPlan(ctx, plan)
+		require.ErrorIs(t, err, pluginModels.ErrInvalidPlanBandwidth)
+	}, testOptions())
+}
+
+// TestQuotaServiceDefault_UpdateQuotaPlan_RequiresBandwidth tests that a plan
+// update cannot clear the bandwidth rate.
+func TestQuotaServiceDefault_UpdateQuotaPlan_RequiresBandwidth(t *testing.T) {
+	coreTesting.RunTestCaseWithDB(t, func(tb coreTesting.TB, ctx coreTesting.TestContext) {
+		quotaService := core.GetService[pluginCore.QuotaService](ctx, pluginCore.QUOTA_SERVICE)
+
+		plan := &pluginModels.QuotaPlan{
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "has_bandwidth",
+		}
+		require.NoError(t, quotaService.CreateQuotaPlan(ctx, plan))
+
+		plan.BandwidthBytesPerSec = 0
+		err := quotaService.UpdateQuotaPlan(ctx, plan.ID, plan)
+		require.ErrorIs(t, err, pluginModels.ErrInvalidPlanBandwidth)
+	}, testOptions())
+}
+
 // TestQuotaServiceDefault_CreateQuotaPlan_DuplicateName tests that duplicate plan names are rejected
 func TestQuotaServiceDefault_CreateQuotaPlan_DuplicateName(t *testing.T) {
 	coreTesting.RunTestCaseWithDB(t, func(tb coreTesting.TB, ctx coreTesting.TestContext) {
@@ -591,12 +633,13 @@ func TestQuotaServiceDefault_CreateQuotaPlan_DuplicateName(t *testing.T) {
 
 		// Create first plan
 		plan1 := &pluginModels.QuotaPlan{
-			Name:               "Enterprise Plan",
-			Description:        "First enterprise plan",
-			StorageLimitBytes:  1000,
-			UploadLimitBytes:   500,
-			DownloadLimitBytes: 750,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Enterprise Plan",
+			Description:          "First enterprise plan",
+			StorageLimitBytes:    1000,
+			UploadLimitBytes:     500,
+			DownloadLimitBytes:   750,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan1)
 		require.NoError(t, err)
@@ -604,12 +647,13 @@ func TestQuotaServiceDefault_CreateQuotaPlan_DuplicateName(t *testing.T) {
 
 		// Try to create second plan with same name
 		plan2 := &pluginModels.QuotaPlan{
-			Name:               "Enterprise Plan", // Duplicate name
-			Description:        "Second enterprise plan",
-			StorageLimitBytes:  2000,
-			UploadLimitBytes:   1000,
-			DownloadLimitBytes: 1500,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Enterprise Plan", // Duplicate name
+			Description:          "Second enterprise plan",
+			StorageLimitBytes:    2000,
+			UploadLimitBytes:     1000,
+			DownloadLimitBytes:   1500,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
 		}
 		err = quotaService.CreateQuotaPlan(ctx, plan2)
 
@@ -640,8 +684,9 @@ func TestQuotaServiceDefault_CreateQuotaPlan_DuplicatePlanNames(t *testing.T) {
 
 		// Create first plan
 		plan1 := &pluginModels.QuotaPlan{
-			Name:        "Standard Plan",
-			Description: "Standard tier",
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Standard Plan",
+			Description:          "Standard tier",
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan1)
 		require.NoError(t, err)
@@ -649,8 +694,9 @@ func TestQuotaServiceDefault_CreateQuotaPlan_DuplicatePlanNames(t *testing.T) {
 		// Attempt to create duplicate multiple times
 		for i := 0; i < 3; i++ {
 			duplicatePlan := &pluginModels.QuotaPlan{
-				Name:        "Standard Plan",
-				Description: fmt.Sprintf("Duplicate attempt %d", i+1),
+				BandwidthBytesPerSec: 125_000_000,
+				Name:                 "Standard Plan",
+				Description:          fmt.Sprintf("Duplicate attempt %d", i+1),
 			}
 			err = quotaService.CreateQuotaPlan(ctx, duplicatePlan)
 			require.Error(t, err)
@@ -680,8 +726,9 @@ func TestQuotaServiceDefault_CreateQuotaPlan_SimilarNames(t *testing.T) {
 
 		for _, name := range planNames {
 			plan := &pluginModels.QuotaPlan{
-				Name:        name,
-				Description: fmt.Sprintf("Plan for %s", name),
+				BandwidthBytesPerSec: 125_000_000,
+				Name:                 name,
+				Description:          fmt.Sprintf("Plan for %s", name),
 			}
 			err := quotaService.CreateQuotaPlan(ctx, plan)
 			require.NoError(t, err, "Should be able to create plan with name: %s", name)
@@ -702,16 +749,18 @@ func TestQuotaServiceDefault_CreateQuotaPlan_CaseSensitive(t *testing.T) {
 
 		// Create plan with specific case
 		plan1 := &pluginModels.QuotaPlan{
-			Name:        "Enterprise Plan",
-			Description: "Original enterprise plan",
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Enterprise Plan",
+			Description:          "Original enterprise plan",
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan1)
 		require.NoError(t, err)
 
 		// Try to create plan with different case - should succeed due to case-sensitivity
 		plan2 := &pluginModels.QuotaPlan{
-			Name:        "enterprise plan", // Different case
-			Description: "Different case plan",
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "enterprise plan", // Different case
+			Description:          "Different case plan",
 		}
 		err = quotaService.CreateQuotaPlan(ctx, plan2)
 		require.NoError(t, err)
@@ -734,8 +783,9 @@ func TestQuotaServiceDefault_GetQuotaPlan_Success(t *testing.T) {
 
 		// Create a plan first
 		plan := &pluginModels.QuotaPlan{
-			Name:        "test_plan",
-			Description: "Test quota plan",
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "test_plan",
+			Description:          "Test quota plan",
 		}
 		err := ctx.DB().Create(plan).Error
 		require.NoError(t, err)
@@ -770,9 +820,9 @@ func TestQuotaServiceDefault_GetSystemStats_Success(t *testing.T) {
 
 		// Create test data: quota plans
 		plans := []*pluginModels.QuotaPlan{
-			{Name: "Plan 1", Description: "Test Plan 1", IsDefault: false, IsActive: &[]bool{true}[0]},
-			{Name: "Plan 2", Description: "Test Plan 2", IsDefault: true, IsActive: &[]bool{true}[0]},
-			{Name: "Plan 3", Description: "Test Plan 3", IsDefault: false, IsActive: &[]bool{false}[0]},
+			{BandwidthBytesPerSec: 125_000_000, Name: "Plan 1", Description: "Test Plan 1", IsDefault: false, IsActive: &[]bool{true}[0]},
+			{BandwidthBytesPerSec: 125_000_000, Name: "Plan 2", Description: "Test Plan 2", IsDefault: true, IsActive: &[]bool{true}[0]},
+			{BandwidthBytesPerSec: 125_000_000, Name: "Plan 3", Description: "Test Plan 3", IsDefault: false, IsActive: &[]bool{false}[0]},
 		}
 		for _, plan := range plans {
 			err := db.Create(plan).Error
@@ -920,14 +970,15 @@ func TestSetDefaultQuotaPlan_SetsDefaultAndRetrieves(t *testing.T) {
 
 		// Arrange - Create a quota plan
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Default Test Plan",
-			Description:        "Test plan for default bug",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Default Test Plan",
+			Description:          "Test plan for default bug",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan)
 		require.NoError(t, err)
@@ -961,28 +1012,30 @@ func TestSetDefaultQuotaPlan_SwitchDefaultPlan(t *testing.T) {
 
 		// Arrange - Create two quota plans
 		plan1 := &pluginModels.QuotaPlan{
-			Name:               "First Plan",
-			Description:        "First default plan",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "First Plan",
+			Description:          "First default plan",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan1)
 		require.NoError(t, err)
 		plan1ID := plan1.ID
 
 		plan2 := &pluginModels.QuotaPlan{
-			Name:               "Second Plan",
-			Description:        "Second default plan",
-			StorageLimitBytes:  5368709120,
-			UploadLimitBytes:   52428800,
-			DownloadLimitBytes: 262144000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Second Plan",
+			Description:          "Second default plan",
+			StorageLimitBytes:    5368709120,
+			UploadLimitBytes:     52428800,
+			DownloadLimitBytes:   262144000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err = quotaService.CreateQuotaPlan(ctx, plan2)
 		require.NoError(t, err)
@@ -1031,14 +1084,15 @@ func TestUpdateQuotaPlan_CannotChangeDefault(t *testing.T) {
 
 		// Arrange - Create a non-default plan
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan",
-			Description:        "Original plan",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan",
+			Description:          "Original plan",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan)
 		require.NoError(t, err)
@@ -1046,14 +1100,15 @@ func TestUpdateQuotaPlan_CannotChangeDefault(t *testing.T) {
 
 		// Act & Assert - Try to set IsDefault=true via UpdateQuotaPlan
 		updatePlan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan",
-			Description:        "Updated Plan",
-			StorageLimitBytes:  5368709120,
-			UploadLimitBytes:   52428800,
-			DownloadLimitBytes: 262144000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          true, // Try to set to default
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan",
+			Description:          "Updated Plan",
+			StorageLimitBytes:    5368709120,
+			UploadLimitBytes:     52428800,
+			DownloadLimitBytes:   262144000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            true, // Try to set to default
+			IsActive:             new(true),
 		}
 		err = quotaService.UpdateQuotaPlan(ctx, planID, updatePlan)
 		assert.Error(t, err, "UpdateQuotaPlan should return error when trying to change IsDefault to true")
@@ -1071,14 +1126,15 @@ func TestUpdateQuotaPlan_CannotChangeDefault(t *testing.T) {
 
 		// Act & Assert - Try to unset IsDefault via UpdateQuotaPlan
 		unsetPlan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan",
-			Description:        "Unset Default",
-			StorageLimitBytes:  5368709120,
-			UploadLimitBytes:   52428800,
-			DownloadLimitBytes: 262144000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false, // Try to unset default
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan",
+			Description:          "Unset Default",
+			StorageLimitBytes:    5368709120,
+			UploadLimitBytes:     52428800,
+			DownloadLimitBytes:   262144000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false, // Try to unset default
+			IsActive:             new(true),
 		}
 		err = quotaService.UpdateQuotaPlan(ctx, planID, unsetPlan)
 		assert.Error(t, err, "UpdateQuotaPlan should return error when trying to unset IsDefault")
@@ -1102,14 +1158,15 @@ func TestCreateQuotaPlan_CannotCreateAsDefault(t *testing.T) {
 
 		// Act & Assert - Try to create a plan with IsDefault=true
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Test Default Plan",
-			Description:        "Attempt to create as default",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          true, // This should be rejected
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Default Plan",
+			Description:          "Attempt to create as default",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            true, // This should be rejected
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan)
 		assert.Error(t, err, "CreateQuotaPlan should return error when trying to create with IsDefault=true")
@@ -1128,14 +1185,15 @@ func TestSetDefaultQuotaPlan_AfterSoftDelete(t *testing.T) {
 
 		// Arrange - Create first plan and set as default
 		plan1 := &pluginModels.QuotaPlan{
-			Name:               "First Plan",
-			Description:        "First plan",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "First Plan",
+			Description:          "First plan",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan1)
 		require.NoError(t, err)
@@ -1162,14 +1220,15 @@ func TestSetDefaultQuotaPlan_AfterSoftDelete(t *testing.T) {
 
 		// Arrange - Create second plan and try to set as default
 		plan2 := &pluginModels.QuotaPlan{
-			Name:               "Second Plan",
-			Description:        "Second plan",
-			StorageLimitBytes:  5368709120,
-			UploadLimitBytes:   52428800,
-			DownloadLimitBytes: 262144000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Second Plan",
+			Description:          "Second plan",
+			StorageLimitBytes:    5368709120,
+			UploadLimitBytes:     52428800,
+			DownloadLimitBytes:   262144000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err = quotaService.CreateQuotaPlan(ctx, plan2)
 		require.NoError(t, err)
@@ -1242,14 +1301,15 @@ func TestDeleteQuotaPlan_WithAssignedUsers_PreventsDeletion(t *testing.T) {
 
 		// Arrange - Create a quota plan
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan For Deletion",
-			Description:        "Plan to test deletion prevention",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(bool),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan For Deletion",
+			Description:          "Plan to test deletion prevention",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(bool),
 		}
 		*plan.IsActive = true
 
@@ -1284,14 +1344,15 @@ func TestDeleteQuotaPlan_WithoutAssignedUsers_Succeeds(t *testing.T) {
 
 		// Arrange - Create a quota plan
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan For Deletion Success",
-			Description:        "Plan to test successful deletion",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(bool),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan For Deletion Success",
+			Description:          "Plan to test successful deletion",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(bool),
 		}
 		*plan.IsActive = true
 
@@ -1320,14 +1381,15 @@ func TestDeleteQuotaPlan_AfterRemovingUsers_Succeeds(t *testing.T) {
 
 		// Arrange - Create a quota plan
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan Remove Then Delete",
-			Description:        "Plan to test removal then deletion",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(bool),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan Remove Then Delete",
+			Description:          "Plan to test removal then deletion",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(bool),
 		}
 		*plan.IsActive = true
 
@@ -1364,14 +1426,15 @@ func TestListUserQuotaConfigs_ReturnsConfigs(t *testing.T) {
 
 		// Arrange - Create a plan and assign users
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan For List",
-			Description:        "Plan for testing list configs",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(bool),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan For List",
+			Description:          "Plan for testing list configs",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(bool),
 		}
 		*plan.IsActive = true
 
@@ -1404,26 +1467,28 @@ func TestListUserQuotaConfigs_WithPlanFilter_FiltersByPlan(t *testing.T) {
 
 		// Arrange - Create two plans
 		plan1 := &pluginModels.QuotaPlan{
-			Name:               "Test Plan 1",
-			Description:        "First plan",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(bool),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan 1",
+			Description:          "First plan",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(bool),
 		}
 		*plan1.IsActive = true
 
 		plan2 := &pluginModels.QuotaPlan{
-			Name:               "Test Plan 2",
-			Description:        "Second plan",
-			StorageLimitBytes:  5368709120,
-			UploadLimitBytes:   52428800,
-			DownloadLimitBytes: 262144000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(bool),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan 2",
+			Description:          "Second plan",
+			StorageLimitBytes:    5368709120,
+			UploadLimitBytes:     52428800,
+			DownloadLimitBytes:   262144000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(bool),
 		}
 		*plan2.IsActive = true
 
@@ -1530,14 +1595,15 @@ func TestResetUserQuotaPlan_SetsPlanToNull(t *testing.T) {
 
 		// Arrange - Create a plan and assign user
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan For Reset",
-			Description:        "Plan for testing reset",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(bool),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan For Reset",
+			Description:          "Plan for testing reset",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(bool),
 		}
 		*plan.IsActive = true
 
@@ -1659,14 +1725,15 @@ func TestAssignUserToPlan_AfterPolicyChange_Succeeds(t *testing.T) {
 
 		// Arrange - Create a plan
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Test Plan For Policy Change",
-			Description:        "Plan for testing policy change",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(bool),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Test Plan For Policy Change",
+			Description:          "Plan for testing policy change",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(bool),
 		}
 		*plan.IsActive = true
 		err := quotaService.CreateQuotaPlan(ctx, plan)
@@ -1774,14 +1841,15 @@ func TestUpdateQuotaPlan_SyncsAllAssignedUsers(t *testing.T) {
 
 		// Create a plan
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Plan For Bulk Sync Test",
-			Description:        "Plan to test bulk user sync on update",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Plan For Bulk Sync Test",
+			Description:          "Plan to test bulk user sync on update",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan)
 		require.NoError(t, err)
@@ -1826,6 +1894,41 @@ func TestUpdateQuotaPlan_SyncsAllAssignedUsers(t *testing.T) {
 	}, testOptions())
 }
 
+// TestUpdateQuotaPlan_BandwidthChangeSyncsUsers verifies bandwidth is treated
+// as a limit-affecting field, so funding targets resync when only the rate
+// changes.
+func TestUpdateQuotaPlan_BandwidthChangeSyncsUsers(t *testing.T) {
+	coreTesting.RunTestCaseWithDB(t, func(tb coreTesting.TB, ctx coreTesting.TestContext) {
+		quotaService := core.GetService[pluginCore.QuotaService](ctx, pluginCore.QUOTA_SERVICE).(*QuotaServiceDefault)
+
+		plan := &pluginModels.QuotaPlan{
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Bandwidth Sync Plan",
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsActive:             new(true),
+		}
+		require.NoError(t, quotaService.CreateQuotaPlan(ctx, plan))
+
+		userID := uint(6010)
+		require.NoError(t, quotaService.AssignUserToPlan(ctx, userID, plan.ID))
+
+		var fireCount atomic.Int32
+		pluginCore.OnQuotaPlanChanged(ctx, func(_ context.Context, _ pluginCore.QuotaPlanChangedEvent) error {
+			fireCount.Add(1)
+			return nil
+		})
+
+		updatedPlan, err := quotaService.GetQuotaPlan(ctx, plan.ID)
+		require.NoError(t, err)
+		updatedPlan.BandwidthBytesPerSec = 250_000_000
+		require.NoError(t, quotaService.UpdateQuotaPlan(ctx, plan.ID, updatedPlan))
+
+		require.Eventually(t, func() bool {
+			return fireCount.Load() == 1
+		}, 2*time.Second, 50*time.Millisecond, "QuotaPlanChanged should fire when only bandwidth changes")
+	}, testOptions())
+}
+
 // TestSetDefaultQuotaPlan_SyncsUsersWithoutPlan tests that switching the
 // default plan fires QuotaPlanChanged for all users who have no explicit
 // plan assignment (they fall back to the default).
@@ -1835,25 +1938,27 @@ func TestSetDefaultQuotaPlan_SyncsUsersWithoutPlan(t *testing.T) {
 
 		// Create two plans
 		plan1 := &pluginModels.QuotaPlan{
-			Name:               "First Default Plan",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "First Default Plan",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan1)
 		require.NoError(t, err)
 
 		plan2 := &pluginModels.QuotaPlan{
-			Name:               "Second Default Plan",
-			StorageLimitBytes:  21474836480,
-			UploadLimitBytes:   209715200,
-			DownloadLimitBytes: 1048576000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Second Default Plan",
+			StorageLimitBytes:    21474836480,
+			UploadLimitBytes:     209715200,
+			DownloadLimitBytes:   1048576000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err = quotaService.CreateQuotaPlan(ctx, plan2)
 		require.NoError(t, err)
@@ -1911,13 +2016,14 @@ func TestSyncUsersForPlan_ZeroUsers_NoPanic(t *testing.T) {
 
 		// Create a plan with zero assigned users
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Empty Plan",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Empty Plan",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan)
 		require.NoError(t, err)
@@ -1947,13 +2053,14 @@ func TestSyncUsersWithoutPlan_ZeroUsers_NoPanic(t *testing.T) {
 
 		// Create a plan
 		plan := &pluginModels.QuotaPlan{
-			Name:               "Plan WithAssigned Users",
-			StorageLimitBytes:  10737418240,
-			UploadLimitBytes:   104857600,
-			DownloadLimitBytes: 524288000,
-			WindowType:         pluginModels.WindowTypeCalendarDay,
-			IsDefault:          false,
-			IsActive:           new(true),
+			BandwidthBytesPerSec: 125_000_000,
+			Name:                 "Plan WithAssigned Users",
+			StorageLimitBytes:    10737418240,
+			UploadLimitBytes:     104857600,
+			DownloadLimitBytes:   524288000,
+			WindowType:           pluginModels.WindowTypeCalendarDay,
+			IsDefault:            false,
+			IsActive:             new(true),
 		}
 		err := quotaService.CreateQuotaPlan(ctx, plan)
 		require.NoError(t, err)

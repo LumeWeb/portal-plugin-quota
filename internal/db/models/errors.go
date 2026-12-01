@@ -21,6 +21,7 @@ var (
 	ErrInvalidBytesConsumed       = errors.New("bytes_consumed must be greater than 0")
 	ErrInvalidConsumptionDate     = errors.New("consumption_date must not be zero")
 	ErrInvalidPlanName            = errors.New("name must not be empty")
+	ErrInvalidPlanBandwidth       = errors.New("bandwidth_bytes_per_sec must be greater than 0")
 	ErrInvalidStorageThreshold    = errors.New("storage_threshold cannot be negative")
 	ErrInvalidUploadThreshold     = errors.New("upload_threshold cannot be negative")
 	ErrInvalidDownloadThreshold   = errors.New("download_threshold cannot be negative")

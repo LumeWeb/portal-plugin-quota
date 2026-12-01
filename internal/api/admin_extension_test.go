@@ -58,6 +58,7 @@ func TestQuotaAdminExtension_ListPlans_Success(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, int64(2), response.Total)
 		assert.Len(t, response.Data, 2)
+		assert.Equal(t, uint64(125_000_000), response.Data[0].BandwidthBytesPerSec)
 	}, AdminTestOptions)
 }
 
@@ -122,11 +123,12 @@ func TestQuotaAdminExtension_CreatePlan_Success(t *testing.T) {
 			})
 
 		body := map[string]interface{}{
-			"name":                 "Test Plan",
-			"storage_limit":        10737418240,
-			"upload_daily_limit":   104857600,
-			"download_daily_limit": 524288000,
-			"is_active":            true,
+			"name":                    "Test Plan",
+			"bandwidth_bytes_per_sec": 125000000,
+			"storage_limit":           10737418240,
+			"upload_daily_limit":      104857600,
+			"download_daily_limit":    524288000,
+			"is_active":               true,
 		}
 		jsonBody, _ := json.Marshal(body)
 
@@ -141,6 +143,24 @@ func TestQuotaAdminExtension_CreatePlan_Success(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, uint(1), response.ID)
 		assert.Equal(t, "Test Plan", response.Name)
+		assert.Equal(t, uint64(125000000), response.BandwidthBytesPerSec)
+	}, AdminTestOptions)
+}
+
+func TestQuotaAdminExtension_CreatePlan_RequiresBandwidth(t *testing.T) {
+	coreTesting.RunTestCase(t, func(tb coreTesting.TB, ctx coreTesting.TestContext) {
+		helper := NewQuotaTestHelper(t, ctx)
+
+		body := map[string]interface{}{
+			"name":          "Plan Without Bandwidth",
+			"storage_limit": 10737418240,
+		}
+		jsonBody, _ := json.Marshal(body)
+
+		rec := helper.ExecuteRequest(http.MethodPost, "/api/quota/plans", jsonBody)
+
+		assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
+		assert.Contains(t, rec.Body.String(), "BandwidthBytesPerSec")
 	}, AdminTestOptions)
 }
 
@@ -190,6 +210,7 @@ func TestQuotaAdminExtension_GetPlan_Success(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, uint(1), response.ID)
 		assert.Equal(t, "Test Basic Plan", response.Name)
+		assert.Equal(t, uint64(125_000_000), response.BandwidthBytesPerSec)
 	}, AdminTestOptions)
 }
 
@@ -248,9 +269,10 @@ func TestQuotaAdminExtension_UpdatePlan_Success(t *testing.T) {
 			})
 
 		body := map[string]interface{}{
-			"name":          "Updated Plan Name",
-			"storage_limit": 21474836480,
-			"is_active":     true,
+			"name":                    "Updated Plan Name",
+			"bandwidth_bytes_per_sec": 250000000,
+			"storage_limit":           21474836480,
+			"is_active":               true,
 		}
 		jsonBody, _ := json.Marshal(body)
 
@@ -265,6 +287,23 @@ func TestQuotaAdminExtension_UpdatePlan_Success(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, uint(1), response.ID)
 		assert.Equal(t, "Updated Plan Name", response.Name)
+		assert.Equal(t, uint64(250000000), response.BandwidthBytesPerSec)
+	}, AdminTestOptions)
+}
+
+func TestQuotaAdminExtension_UpdatePlan_RequiresBandwidth(t *testing.T) {
+	coreTesting.RunTestCase(t, func(tb coreTesting.TB, ctx coreTesting.TestContext) {
+		helper := NewQuotaTestHelper(t, ctx)
+
+		body := map[string]interface{}{
+			"name": "Updated Without Bandwidth",
+		}
+		jsonBody, _ := json.Marshal(body)
+
+		rec := helper.ExecuteRequest(http.MethodPut, "/api/quota/plans/1", jsonBody)
+
+		assert.Equal(t, http.StatusUnprocessableEntity, rec.Code)
+		assert.Contains(t, rec.Body.String(), "BandwidthBytesPerSec")
 	}, AdminTestOptions)
 }
 
@@ -279,7 +318,8 @@ func TestQuotaAdminExtension_UpdatePlan_NotFound(t *testing.T) {
 			Return(nil, gorm.ErrRecordNotFound)
 
 		body := map[string]interface{}{
-			"name": "Updated Name",
+			"name":                    "Updated Name",
+			"bandwidth_bytes_per_sec": 125000000,
 		}
 		jsonBody, _ := json.Marshal(body)
 

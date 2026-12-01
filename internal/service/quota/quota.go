@@ -377,6 +377,10 @@ func (s *QuotaServiceDefault) CreateQuotaPlan(ctx context.Context, plan *models.
 		return fmt.Errorf("database not initialized")
 	}
 
+	if plan.BandwidthBytesPerSec == 0 {
+		return models.ErrInvalidPlanBandwidth
+	}
+
 	// Block creation with IsDefault=true to prevent duplicate key violations
 	// Use SetDefaultQuotaPlan to change which plan is default after creation
 	if plan.IsDefault {
@@ -514,6 +518,10 @@ func (s *QuotaServiceDefault) UpdateQuotaPlan(ctx context.Context, planID uint, 
 		return fmt.Errorf("failed to fetch existing quota plan: %w", err)
 	}
 
+	if plan.BandwidthBytesPerSec == 0 {
+		return models.ErrInvalidPlanBandwidth
+	}
+
 	// Block all attempts to change IsDefault through UpdateQuotaPlan
 	// Only SetDefaultQuotaPlan can change default status to prevent duplicate key violations
 	if existing.IsDefault != plan.IsDefault {
@@ -523,6 +531,7 @@ func (s *QuotaServiceDefault) UpdateQuotaPlan(ctx context.Context, planID uint, 
 	// Check if limit-affecting fields changed before syncing users
 	limitsChanged := existing.StorageLimitBytes != plan.StorageLimitBytes ||
 		existing.UploadLimitBytes != plan.UploadLimitBytes ||
+		existing.BandwidthBytesPerSec != plan.BandwidthBytesPerSec ||
 		existing.DownloadLimitBytes != plan.DownloadLimitBytes ||
 		existing.StorageThreshold != plan.StorageThreshold ||
 		existing.UploadThreshold != plan.UploadThreshold ||
@@ -554,6 +563,7 @@ func (s *QuotaServiceDefault) UpdateQuotaPlan(ctx context.Context, planID uint, 
 				existing.StorageLimitBytes = plan.StorageLimitBytes
 				existing.UploadLimitBytes = plan.UploadLimitBytes
 				existing.DownloadLimitBytes = plan.DownloadLimitBytes
+				existing.BandwidthBytesPerSec = plan.BandwidthBytesPerSec
 				existing.StorageThreshold = plan.StorageThreshold
 				existing.UploadThreshold = plan.UploadThreshold
 				existing.DownloadThreshold = plan.DownloadThreshold

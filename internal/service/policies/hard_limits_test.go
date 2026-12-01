@@ -182,6 +182,7 @@ func TestHardLimitsPolicyEnforcer_ResolveEffectiveLimits_QuotaPlanWithNilLimits_
 	timezone := "UTC"
 
 	plan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:              gorm.Model{ID: 1},
 		StorageLimitBytes:  5000,
 		UploadLimitBytes:   1000,
@@ -224,6 +225,7 @@ func TestHardLimitsPolicyEnforcer_ResolveEffectiveLimits_QuotaPlanLimits_Unit_Su
 	timezone := "UTC"
 
 	plan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:              gorm.Model{ID: 1},
 		StorageLimitBytes:  5000,
 		UploadLimitBytes:   1000,
@@ -271,6 +273,7 @@ func TestHardLimitsPolicyEnforcer_ResolveEffectiveLimits_CustomOverridesPlan_Uni
 	timezone := "UTC"
 
 	plan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:              gorm.Model{ID: 1},
 		StorageLimitBytes:  5000,
 		UploadLimitBytes:   1000,
@@ -312,6 +315,7 @@ func TestHardLimitsPolicyEnforcer_ResolveEffectiveLimits_DefaultPlan_Unit_Succes
 	timezone := "UTC"
 
 	plan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:              gorm.Model{ID: 1},
 		StorageLimitBytes:  5000,
 		UploadLimitBytes:   1000,
@@ -351,6 +355,7 @@ func TestHardLimitsPolicyEnforcer_ResolveEffectiveLimits_InactiveDefaultPlan_Uni
 
 	// Create inactive default plan
 	inactivePlan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:     gorm.Model{ID: 2},
 		IsDefault: true,
 		IsActive:  lo.ToPtr(false),

@@ -40,6 +40,9 @@ type QuotaPlanRequest struct {
 	StorageLimitBytes   *uint64 `json:"storage_limit_bytes"`
 	UploadLimitBytes    *uint64 `json:"upload_limit_bytes"`
 	DownloadLimitBytes  *uint64 `json:"download_limit_bytes"`
+	// BandwidthBytesPerSec is required for both create and update. The quota
+	// plan owns the sustained rate used for funding and usage prediction.
+	BandwidthBytesPerSec *uint64 `json:"bandwidth_bytes_per_sec"`
 	StorageThreshold    *int64  `json:"storage_threshold"`
 	UploadThreshold     *int64  `json:"upload_threshold"`
 	DownloadThreshold   *int64  `json:"download_threshold"`
@@ -58,6 +61,7 @@ func (r *QuotaPlanRequest) Schema() *z.StructSchema {
 		"StorageLimitBytes":  z.Ptr(z.UintLike[uint64]()),
 		"UploadLimitBytes":   z.Ptr(z.UintLike[uint64]()),
 		"DownloadLimitBytes": z.Ptr(z.UintLike[uint64]()),
+		"BandwidthBytesPerSec": z.Ptr(z.UintLike[uint64]().GT(0)).NotNil(),
 		"StorageThreshold":   z.Ptr(z.Int64().GTE(0)),
 		"UploadThreshold":    z.Ptr(z.Int64().GTE(0)),
 		"DownloadThreshold":  z.Ptr(z.Int64().GTE(0)),
@@ -84,6 +88,7 @@ type QuotaPlanResponse struct {
 	StorageLimitBytes   *uint64 `json:"storage_limit_bytes"`
 	UploadLimitBytes    *uint64 `json:"upload_limit_bytes"`
 	DownloadLimitBytes  *uint64 `json:"download_limit_bytes"`
+	BandwidthBytesPerSec uint64  `json:"bandwidth_bytes_per_sec"`
 	StorageThreshold    *int64  `json:"storage_threshold"`
 	UploadThreshold     *int64  `json:"upload_threshold"`
 	DownloadThreshold   *int64  `json:"download_threshold"`
@@ -115,6 +120,7 @@ func (r *QuotaPlanResponse) FromModel(model *models.QuotaPlan) error {
 	r.StorageLimitBytes = &model.StorageLimitBytes
 	r.UploadLimitBytes = &model.UploadLimitBytes
 	r.DownloadLimitBytes = &model.DownloadLimitBytes
+	r.BandwidthBytesPerSec = model.BandwidthBytesPerSec
 	
 	// Thresholds
 	r.StorageThreshold = model.StorageThreshold

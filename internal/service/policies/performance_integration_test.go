@@ -51,6 +51,7 @@ func TestPerformance_LargeByteValues(t *testing.T) {
 			quotaWindowStartHour := 0
 			quotaWindowTimezone := "UTC"
 			mockQuotaPlanManager.EXPECT().GetQuotaPlanByID(mock.Anything, uint64(1)).Return(&models.QuotaPlan{
+				BandwidthBytesPerSec: 125_000_000,
 				StorageLimitBytes:  1000,
 				UploadLimitBytes:    1000,
 				DownloadLimitBytes: 1000,

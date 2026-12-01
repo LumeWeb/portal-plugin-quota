@@ -107,6 +107,7 @@ func createTestUser(t *testing.T, ctx coreTesting.TestContext, userID uint, poli
 // CreateTestQuotaPlan creates a test QuotaPlan with the specified parameters
 func CreateTestQuotaPlan(id uint, storageLimitBytes, uploadLimitBytes, downloadLimitBytes int64, windowDuration *int64, windowType string, isActive *bool) *models.QuotaPlan {
 	return &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:              gorm.Model{ID: uint(id)},
 		StorageLimitBytes:  uint64(storageLimitBytes),
 		UploadLimitBytes:   uint64(uploadLimitBytes),
@@ -120,6 +121,7 @@ func CreateTestQuotaPlan(id uint, storageLimitBytes, uploadLimitBytes, downloadL
 // createTestQuotaPlan creates a test QuotaPlan with the specified parameters (lowercase version)
 func createTestQuotaPlan(t *testing.T, ctx coreTesting.TestContext, name string, isDefault bool, limits *testPlanLimits) *models.QuotaPlan {
 	plan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Name:               name,
 		Description:        "Test plan",
 		StorageLimitBytes:  uint64(limits.storageLimit),

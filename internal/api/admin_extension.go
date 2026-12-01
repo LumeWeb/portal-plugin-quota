@@ -264,32 +264,11 @@ func (e *QuotaAdminExtension) handleListPlans(c echo.Context) error {
 			return e.quotaService.ListQuotaPlans(ctx.Request().Context(), filters, sorts, pagination)
 		},
 		func(plan *models.QuotaPlan) dto.QuotaPlanResponse {
-			// Build window type pointer
-			var windowType *string
-			if plan.WindowType != "" {
-				wt := plan.WindowType.String()
-				windowType = &wt
+			var response dto.QuotaPlanResponse
+			if err := response.FromModel(plan); err != nil {
+				e.Logger().Error("failed to map quota plan to response", zap.Error(err))
 			}
-
-			return dto.QuotaPlanResponse{
-				ID:                plan.ID,
-				Name:              plan.Name,
-				Description:       plan.Description,
-				WindowType:        windowType,
-				WindowDuration:    plan.WindowDuration,
-				WindowStartHour:   plan.WindowStartHour,
-				WindowTimezone:    plan.WindowTimezone,
-				StorageLimitBytes: &plan.StorageLimitBytes,
-				UploadLimitBytes:  &plan.UploadLimitBytes,
-				DownloadLimitBytes: &plan.DownloadLimitBytes,
-				StorageThreshold:  plan.StorageThreshold,
-				UploadThreshold:   plan.UploadThreshold,
-				DownloadThreshold: plan.DownloadThreshold,
-				IsDefault:         plan.IsDefault,
-				IsActive:          plan.IsActive != nil && *plan.IsActive,
-				CreatedAt:         plan.CreatedAt,
-				UpdatedAt:         plan.UpdatedAt,
-			}
+			return response
 		},
 	)
 }
@@ -313,6 +292,7 @@ func (e *QuotaAdminExtension) handleCreatePlan(c echo.Context) error {
 		StorageLimitBytes: uint64PtrValue(req.StorageLimitBytes),
 		UploadLimitBytes:  uint64PtrValue(req.UploadLimitBytes),
 		DownloadLimitBytes: uint64PtrValue(req.DownloadLimitBytes),
+		BandwidthBytesPerSec: uint64PtrValue(req.BandwidthBytesPerSec),
 		StorageThreshold:  req.StorageThreshold,
 		UploadThreshold:   req.UploadThreshold,
 		DownloadThreshold: req.DownloadThreshold,
@@ -414,6 +394,7 @@ func (e *QuotaAdminExtension) handleUpdatePlan(c echo.Context) error {
 	plan.StorageLimitBytes = uint64PtrValue(req.StorageLimitBytes)
 	plan.UploadLimitBytes = uint64PtrValue(req.UploadLimitBytes)
 	plan.DownloadLimitBytes = uint64PtrValue(req.DownloadLimitBytes)
+	plan.BandwidthBytesPerSec = uint64PtrValue(req.BandwidthBytesPerSec)
 	
 	// Set thresholds
 	plan.StorageThreshold = req.StorageThreshold
@@ -500,31 +481,11 @@ func (e *QuotaAdminExtension) handleListUserQuotaConfigs(c echo.Context) error {
 			return e.quotaService.ListUserQuotaConfigs(ctx.Request().Context(), filters, sorts, pagination)
 		},
 		func(config *models.UserQuotaConfig) dto.UserQuotaConfigResponse {
-			// Build window type pointer
-			var windowType *string
-			if config.WindowType != "" {
-				wt := config.WindowType.String()
-				windowType = &wt
+			var response dto.UserQuotaConfigResponse
+			if err := response.FromModel(config); err != nil {
+				e.Logger().Error("failed to map user quota config to response", zap.Error(err))
 			}
-
-			return dto.UserQuotaConfigResponse{
-				ID:                config.ID,
-				UserID:            config.UserID,
-				EnforcementPolicy: string(config.EnforcementPolicy),
-				QuotaPlanID:       config.QuotaPlanID,
-				WindowType:        windowType,
-				WindowDuration:    config.WindowDuration,
-				WindowStartHour:   config.WindowStartHour,
-				WindowTimezone:    config.WindowTimezone,
-				StorageLimitBytes: &config.StorageLimitBytes,
-				UploadLimitBytes:  &config.UploadLimitBytes,
-				DownloadLimitBytes: &config.DownloadLimitBytes,
-				StorageThreshold:  config.StorageThreshold,
-				UploadThreshold:   config.UploadThreshold,
-				DownloadThreshold: config.DownloadThreshold,
-				CreatedAt:         config.CreatedAt,
-				UpdatedAt:         config.UpdatedAt,
-			}
+			return response
 		},
 	)
 }
@@ -605,19 +566,11 @@ func (e *QuotaAdminExtension) handleListAllowances(c echo.Context) error {
 			return grantManager.ListGrants(ctx.Request().Context(), filters, sorts, pagination)
 		},
 		func(grant *models.AllowanceGrant) dto.AllowanceGrantResponse {
-			return dto.AllowanceGrantResponse{
-				ID:             grant.ID,
-				UserID:         grant.UserID,
-				Type:           grant.Type.String(),
-				Source:         string(grant.Source),
-				Bytes:          grant.Bytes,
-				BytesUsed:      grant.BytesUsed,
-				BytesRemaining: grant.BytesRemaining,
-				ExpiryDate:     grant.ExpiryDate,
-				IsActive:       grant.IsActive,
-				CreatedAt:       grant.CreatedAt,
-				UpdatedAt:       grant.UpdatedAt,
+			var response dto.AllowanceGrantResponse
+			if err := response.FromModel(grant); err != nil {
+				e.Logger().Error("failed to map allowance grant to response", zap.Error(err))
 			}
+			return response
 		},
 	)
 }

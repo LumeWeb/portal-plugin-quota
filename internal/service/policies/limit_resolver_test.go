@@ -73,6 +73,7 @@ func TestDefaultLimitResolver_ResolveEffectiveLimits_HardLimits_PlanLimitsWithCu
 	timezone := "UTC"
 
 	plan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:              gorm.Model{ID: 42},
 		StorageLimitBytes:  1000,
 		UploadLimitBytes:   500,
@@ -94,6 +95,7 @@ func TestDefaultLimitResolver_ResolveEffectiveLimits_HardLimits_PlanLimitsWithCu
 	assert.Equal(t, uint64(500), limits.UploadLimitConfig.Bytes) // Plan value
 	assert.NotNil(t, limits.DownloadLimitConfig)
 	assert.Equal(t, uint64(2000), limits.DownloadLimitConfig.Bytes) // Plan value
+	assert.Equal(t, uint64(125_000_000), limits.BandwidthBytesPerSec)
 	assert.Equal(t, &planID, limits.QuotaPlanID)
 }
 
@@ -113,6 +115,7 @@ func TestDefaultLimitResolver_ResolveEffectiveLimits_HardLimits_DefaultPlanWhenN
 	timezone := "UTC"
 
 	plan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:              gorm.Model{ID: 1},
 		StorageLimitBytes:  5000,
 		UploadLimitBytes:   1000,
@@ -171,6 +174,7 @@ func TestDefaultLimitResolver_ResolveEffectiveLimits_HardLimits_DefaultPlanProvi
 	timezone := "UTC"
 
 	plan := &models.QuotaPlan{
+		BandwidthBytesPerSec: 125_000_000,
 		Model:              gorm.Model{ID: 1},
 		StorageLimitBytes:  5000,
 		UploadLimitBytes:   1000,
@@ -217,6 +221,7 @@ func TestDefaultLimitResolver_ResolveEffectiveLimits_Threshold(t *testing.T) {
 		timezone := "UTC"
 
 		plan := &models.QuotaPlan{
+			BandwidthBytesPerSec: 125_000_000,
 			Model:             gorm.Model{ID: 42},
 			StorageLimitBytes: 1000,
 			UploadLimitBytes:  500,
@@ -255,6 +260,7 @@ func TestDefaultLimitResolver_ResolveEffectiveLimits_Threshold(t *testing.T) {
 
 		planThreshold := int64(800)
 		plan := &models.QuotaPlan{
+			BandwidthBytesPerSec: 125_000_000,
 			Model:             gorm.Model{ID: 42},
 			StorageLimitBytes: 1000,
 			StorageThreshold:  &planThreshold,
@@ -371,6 +377,7 @@ func TestDefaultLimitResolver_applyPlanLimits_HasConfigFlags(t *testing.T) {
 		windowType := models.WindowTypeRolling
 		windowDuration := int64(86400) // 1 day
 		plan := &models.QuotaPlan{
+			BandwidthBytesPerSec: 125_000_000,
 			StorageLimitBytes:  100, // normal value
 			UploadLimitBytes:   0,   // disabled
 			DownloadLimitBytes: 100, // normal value
@@ -400,6 +407,7 @@ func TestDefaultLimitResolver_applyPlanLimits_HasConfigFlags(t *testing.T) {
 		// Test with mixed plan limit values using window-based schema
 		windowDuration := int64(86400)
 		plan := &models.QuotaPlan{
+			BandwidthBytesPerSec: 125_000_000,
 			StorageLimitBytes: 1000,
 			UploadLimitBytes:  0, // disabled
 			WindowDuration:    &windowDuration,

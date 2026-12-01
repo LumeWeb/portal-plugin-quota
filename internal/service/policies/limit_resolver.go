@@ -63,6 +63,7 @@ func (r *DefaultLimitResolver) ResolveEffectiveLimits(ctx context.Context, confi
 			return nil, fmt.Errorf("quota plan is inactive")
 		}
 		r.applyPlanLimits(limits, plan, policy)
+		limits.BandwidthBytesPerSec = plan.BandwidthBytesPerSec
 		planID := uint64(plan.ID)
 		limits.QuotaPlanID = &planID
 		LimitResolved.WithLabelValues(LabelLimitSourcePlan).Inc()

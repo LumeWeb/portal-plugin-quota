@@ -245,6 +245,7 @@ func TestConfigManager_GetUserQuotaConfig_WithDefaultPlan_AssignsPlan(t *testing
 
 		// Setup mock plan manager to return a default plan
 		defaultPlan := &pluginModels.QuotaPlan{
+			BandwidthBytesPerSec: 125_000_000,
 			Model: gorm.Model{ID: 1},
 			Name:  "default",
 		}
